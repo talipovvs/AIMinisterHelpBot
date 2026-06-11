@@ -42,15 +42,25 @@ async def send_chunked(m: Message, text: str) -> None:
 
 @dp.message(Command("start"))
 async def cmd_start(m: Message) -> None:
+    agent.reset(m.chat.id)
     await m.answer(
         "Привет! Я AI-Ассистент по объектам капитального строительства.\n\n"
-        "Спрашивайте про объекты строительства, стадии, регионы, "
-        "план/факт работ. Примеры:\n"
+        "Я помню контекст диалога — можно задавать уточняющие вопросы.\n"
+        "Команды: /reset — забыть историю диалога.\n\n"
+        "Примеры:\n"
         "• Сколько объектов в Челябинской области?\n"
         "• Какие объекты находятся на стадии СМР?\n"
         "• Покажи объекты, связанные с газоснабжением\n"
         "• Какие работы по школе в мкр 57 отстают от графика?"
     )
+
+
+@dp.message(Command("reset"))
+async def cmd_reset(m: Message) -> None:
+    if m.from_user.id not in ALLOWED_USERS:
+        return
+    agent.reset(m.chat.id)
+    await m.answer("История диалога очищена. Начнём с чистого листа.")
 
 
 @dp.message()
@@ -65,7 +75,7 @@ async def handle(m: Message) -> None:
     log.info("Q: %s", m.text)
     await m.bot.send_chat_action(m.chat.id, "typing")
     try:
-        answer = await asyncio.to_thread(agent.ask, m.text)
+        answer = await asyncio.to_thread(agent.ask, m.chat.id, m.text)
     except asyncio.TimeoutError:
         log.warning("LLM timeout")
         answer = "Сервис временно не отвечает. Попробуйте через минуту."
