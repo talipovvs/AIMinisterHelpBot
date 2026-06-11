@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/minister.db
+data/chroma/
+.DS_Store
+*.log
+.idea/
+.vscode/
